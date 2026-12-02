@@ -90,9 +90,7 @@ fn format_block_scopes_keyframes_and_animation_names() {
 
 	let css = format_css_block("HashId", &block, None);
 	assert!(css.contains(".HashId {"));
-	assert!(css.contains(
-		"animation: engine-pulse-HashId 0.8s ease-in-out infinite alternate;"
-	));
+	assert!(css.contains("animation: engine-pulse-HashId 0.8s ease-in-out infinite alternate;"));
 	assert!(css.contains("@keyframes engine-pulse-HashId {"));
 	assert!(css.contains("\tfrom {"));
 	assert!(css.contains("\tto {"));
@@ -129,7 +127,10 @@ fn process_file_parses_nested_hover_block_from_rust_source() {
 	let block = &entries[0].block;
 	assert_eq!(block.children.len(), 1);
 	assert_eq!(block.children[0].selector_suffix, ":hover");
-	assert_eq!(block.children[0].segments, vec!["background: rgb(241, 245, 249)"]);
+	assert_eq!(
+		block.children[0].segments,
+		vec!["background: rgb(241, 245, 249)"]
+	);
 
 	let css = format_css_block("KZHQOo", block, None);
 	assert!(css.contains(".KZHQOo:hover {"));
@@ -155,7 +156,12 @@ fn repertoire_css_output() {
 	let mut full = String::new();
 	for (i, entry) in entries.iter().enumerate() {
 		let css = format_css_block(&entry.hash, &entry.block, None);
-		full.push_str(&format!("/* block {} hash {} */\n{}\n\n", i + 1, entry.hash, css));
+		full.push_str(&format!(
+			"/* block {} hash {} */\n{}\n\n",
+			i + 1,
+			entry.hash,
+			css
+		));
 	}
 
 	eprintln!("Generated CSS ({} blocks):\n{}", entries.len(), full);
@@ -206,7 +212,8 @@ fn macro_and_process_file_produce_same_hash() {
 	eprintln!("process_file hash: {}", cli_hash);
 
 	assert_eq!(
-		macro_hash, cli_hash.as_str(),
+		macro_hash,
+		cli_hash.as_str(),
 		"macro css! and process_file must produce identical hashes"
 	);
 }
@@ -327,5 +334,30 @@ fn letter_spacing_0_02em_string_form_works() {
 	assert_eq!(
 		hash_block, hash_string,
 		"блочная форма (0.02 em) и строковая (0.02em) должны давать один хеш"
+	);
+}
+
+/// Медиазапросы идут от широкого к узкому: иначе на телефоне побеждал
+/// десктопный вариант из массива (последний `max-width` в каскаде).
+#[test]
+fn media_queries_are_emitted_widest_first() {
+	let block = CssBlock {
+		selector_suffix: String::new(),
+		segments: vec!["display: [block, flex, grid]".into()],
+		children: vec![],
+	};
+	let break_points = vec![640, 1024, 1440];
+	let css = format_css_block("BpProbe", &block, Some(&break_points));
+
+	let wide = css.find("@media (max-width: 1440px)").expect("wide query");
+	let mid = css.find("@media (max-width: 1024px)").expect("mid query");
+	let narrow = css.find("@media (max-width: 640px)").expect("narrow query");
+	assert!(
+		wide < mid && mid < narrow,
+		"media queries must go widest -> narrowest so the narrowest rule wins:\n{css}"
+	);
+	assert!(
+		css[narrow..].contains("display: block"),
+		"phone value must be in the narrowest query:\n{css}"
 	);
 }

@@ -1,6 +1,15 @@
 # Changelog
 
-## [0.1.14] - 2026-05-31
+## [Unreleased]
+
+### Fixed
+
+- Responsive arrays were useless: `max-width` media queries were emitted in
+  ascending breakpoint order, so at any width ≤ the widest breakpoint the last
+  (desktop) rule won the cascade and the phone value was never applied.
+  Queries are now emitted widest → narrowest (plus the >last fallback), so the
+  narrowest matching rule wins. Added a regression test.
+
 
 Media queries don't support CSS custom properties, so the previously
 generated var(--bp-*) breakpoints were ignored by browsers.

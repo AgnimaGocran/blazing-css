@@ -290,15 +290,20 @@ mod resolve_output_mapping_tests {
 			},
 		];
 
-		let destinations = destinations_for_projects(workspace_root, &workspace, &projects, &[
-			"@web/assets/ui.css",
-			"@web/assets/web.css",
-		]);
+		let destinations = destinations_for_projects(
+			workspace_root,
+			&workspace,
+			&projects,
+			&["@web/assets/ui.css", "@web/assets/web.css"],
+		);
 
-		assert_eq!(destinations, vec![
-			"packages/web/assets/ui.css".to_string(),
-			"packages/web/assets/web.css".to_string(),
-		]);
+		assert_eq!(
+			destinations,
+			vec![
+				"packages/web/assets/ui.css".to_string(),
+				"packages/web/assets/web.css".to_string(),
+			]
+		);
 	}
 
 	#[test]
@@ -325,15 +330,20 @@ mod resolve_output_mapping_tests {
 			},
 		];
 
-		let destinations = destinations_for_projects(workspace_root, &workspace, &projects, &[
-			"packages/web/assets/ui.css",
-			"packages/web/assets/web.css",
-		]);
+		let destinations = destinations_for_projects(
+			workspace_root,
+			&workspace,
+			&projects,
+			&["packages/web/assets/ui.css", "packages/web/assets/web.css"],
+		);
 
-		assert_eq!(destinations, vec![
-			"packages/web/assets/ui.css".to_string(),
-			"packages/web/assets/web.css".to_string(),
-		]);
+		assert_eq!(
+			destinations,
+			vec![
+				"packages/web/assets/ui.css".to_string(),
+				"packages/web/assets/web.css".to_string(),
+			]
+		);
 	}
 }
 
@@ -431,10 +441,10 @@ mod destination_path_tests {
 		let ui_project = create_test_project_structure(&packages_root, "ui").unwrap();
 		let web_project = create_test_project_structure(&packages_root, "web").unwrap();
 
-		let workspace = workspace_inventory_for_paths(workspace_root, &[
-			("ui", &ui_project),
-			("web", &web_project),
-		]);
+		let workspace = workspace_inventory_for_paths(
+			workspace_root,
+			&[("ui", &ui_project), ("web", &web_project)],
+		);
 
 		let actual =
 			destination_for_output(&workspace, "ui", &ui_project, "packages/web/assets/ui.css");
@@ -454,10 +464,10 @@ mod destination_path_tests {
 		let ui_project = create_test_project_structure(&packages_root, "ui").unwrap();
 		let web_project = create_test_project_structure(&packages_root, "web").unwrap();
 
-		let workspace = workspace_inventory_for_paths(workspace_root, &[
-			("ui", &ui_project),
-			("web", &web_project),
-		]);
+		let workspace = workspace_inventory_for_paths(
+			workspace_root,
+			&[("ui", &ui_project), ("web", &web_project)],
+		);
 
 		let symlink_root = workspace_root.join("linked");
 		symlink(workspace_root, &symlink_root).unwrap();

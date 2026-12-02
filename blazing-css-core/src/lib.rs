@@ -436,7 +436,8 @@ fn block_to_canonical_string(block: &CssBlock) -> String {
 		.map(|child| {
 			let inner = block_to_canonical_string(child);
 			let prefix = if child.selector_suffix.starts_with(':')
-				|| child.selector_suffix.starts_with("::") {
+				|| child.selector_suffix.starts_with("::")
+			{
 				"&"
 			} else {
 				""
@@ -964,14 +965,17 @@ mod tests {
 			.parse()
 			.unwrap();
 		let segments = canonical_segments_from_stream(&stream);
-		assert_eq!(segments, vec![
-			"border-radius: 1rem",
-			"box-shadow: 0 12px 30px rgba(15, 15, 15, 0.35)",
-			"display: grid",
-			"justify-content: flex-start",
-			"overflow: hidden",
-			"width: 100%"
-		]);
+		assert_eq!(
+			segments,
+			vec![
+				"border-radius: 1rem",
+				"box-shadow: 0 12px 30px rgba(15, 15, 15, 0.35)",
+				"display: grid",
+				"justify-content: flex-start",
+				"overflow: hidden",
+				"width: 100%"
+			]
+		);
 	}
 
 	#[test]
@@ -981,10 +985,13 @@ mod tests {
 				.parse()
 				.unwrap();
 		let segments = canonical_segments_from_stream(&stream);
-		assert_eq!(segments, vec![
-			"transform: translateY(10px) rotate(45deg)",
-			"width: calc(100% - 2rem)"
-		]);
+		assert_eq!(
+			segments,
+			vec![
+				"transform: translateY(10px) rotate(45deg)",
+				"width: calc(100% - 2rem)"
+			]
+		);
 	}
 
 	#[test]
@@ -1028,9 +1035,7 @@ mod tests {
 
 	#[test]
 	fn parses_nested_pseudo_element() {
-		let stream: TokenStream2 = r#"&::before { content: ""; display: block; }"#
-			.parse()
-			.unwrap();
+		let stream: TokenStream2 = r#"&::before { content: ""; display: block; }"#.parse().unwrap();
 		let block = canonical_css_block_from_stream(&stream);
 		assert!(block.segments.is_empty());
 		assert_eq!(block.children.len(), 1);
@@ -1092,16 +1097,19 @@ mod tests {
 		.unwrap();
 		let block = canonical_css_block_from_stream(&stream);
 
-		assert_eq!(block.segments, vec![
-			"animation: engine-pulse 0.8s ease-in-out infinite alternate",
-			"background: rgb(234, 179, 8)",
-			"border-radius: 999px",
-			"height: 6px",
-			"position: absolute",
-			"right: 0.35rem",
-			"top: 0.25rem",
-			"width: 6px"
-		]);
+		assert_eq!(
+			block.segments,
+			vec![
+				"animation: engine-pulse 0.8s ease-in-out infinite alternate",
+				"background: rgb(234, 179, 8)",
+				"border-radius: 999px",
+				"height: 6px",
+				"position: absolute",
+				"right: 0.35rem",
+				"top: 0.25rem",
+				"width: 6px"
+			]
+		);
 
 		assert_eq!(block.children.len(), 1);
 		let keyframes = &block.children[0];
@@ -1125,9 +1133,7 @@ mod tests {
 
 	#[test]
 	fn hash_css_block_equals_hash_css_segments_for_flat_blocks() {
-		let stream: TokenStream2 = "display: grid; justify-content: center;"
-			.parse()
-			.unwrap();
+		let stream: TokenStream2 = "display: grid; justify-content: center;".parse().unwrap();
 		let segments = canonical_segments_from_stream(&stream);
 		let block = canonical_css_block_from_stream(&stream);
 		assert_eq!(
@@ -1358,9 +1364,7 @@ mod tests {
 		.parse()
 		.unwrap();
 
-		let without_kf: TokenStream2 = "animation: spin 1s linear infinite;"
-			.parse()
-			.unwrap();
+		let without_kf: TokenStream2 = "animation: spin 1s linear infinite;".parse().unwrap();
 
 		assert_ne!(
 			hash_css_block(&canonical_css_block_from_stream(&with_kf)),
@@ -1399,9 +1403,7 @@ mod tests {
 
 	#[test]
 	fn hash_display_grid_justify_content_center() {
-		let stream: TokenStream2 = "display: grid; justify-content: center;"
-			.parse()
-			.unwrap();
+		let stream: TokenStream2 = "display: grid; justify-content: center;".parse().unwrap();
 
 		let block = canonical_css_block_from_stream(&stream);
 		let canonical = block_to_canonical_string(&block);
@@ -1412,7 +1414,10 @@ mod tests {
 		eprintln!("hash:      {}", hash);
 
 		// Сегменты отсортированы по имени свойства
-		assert_eq!(block.segments, vec!["display: grid", "justify-content: center"]);
+		assert_eq!(
+			block.segments,
+			vec!["display: grid", "justify-content: center"]
+		);
 		// Каноническая строка — нормальный CSS
 		assert_eq!(canonical, "display: grid; justify-content: center;");
 		// Хеш стабилен
@@ -1423,9 +1428,10 @@ mod tests {
 		assert_eq!(hash_css_segments(&segments), hash);
 
 		// Другой порядок свойств — тот же хеш
-		let reordered: TokenStream2 = "justify-content: center; display: grid;"
-			.parse()
-			.unwrap();
-		assert_eq!(hash_css_block(&canonical_css_block_from_stream(&reordered)), hash);
+		let reordered: TokenStream2 = "justify-content: center; display: grid;".parse().unwrap();
+		assert_eq!(
+			hash_css_block(&canonical_css_block_from_stream(&reordered)),
+			hash
+		);
 	}
 }
